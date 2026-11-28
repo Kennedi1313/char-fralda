@@ -111,7 +111,6 @@ export function CatalogEditor({
             <label>
               Tipo
               <select
-                disabled={!!draft.id}
                 value={draft.kind}
                 onChange={(e) =>
                   setDraft({ ...draft, kind: e.target.value as Draft["kind"] })
