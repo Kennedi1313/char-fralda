@@ -7,16 +7,13 @@ const unavailable = () =>
     { status: 503 },
   );
 const login = () =>
-  Response.json(
-    { error: "Entre com o Google pelo convite para acessar seu perfil." },
-    { status: 401 },
-  );
+  Response.json({ error: "Entre com Google ou WhatsApp pelo convite para acessar seu perfil." }, { status: 401 });
 export async function GET() {
   try {
     const session = await sessionOwner();
     if (!session) return login();
     const [person] =
-      await database()`SELECT id,name,contact,relationship,message,diaper,gift,avatar,seat FROM participations WHERE google_owner=${session.owner_id}`;
+      await database()`SELECT id,name,contact,relationship,message,diaper,gift,avatar,seat FROM participations WHERE id=${session.owner_id} OR google_owner=${session.owner_id} LIMIT 1`;
     return person
       ? Response.json(person, { headers: { "Cache-Control": "no-store" } })
       : Response.json(
@@ -45,6 +42,9 @@ export async function PATCH(request: Request) {
       relationship.length > 80 ||
       typeof contact !== "string" ||
       contact.length > 150 ||
+      contact.replace(/\D/g, "").length < 10 ||
+      contact.replace(/\D/g, "").length > 13 ||
+      contact.replace(/\D/g, "").length < 10 || contact.replace(/\D/g, "").length > 13 ||
       typeof message !== "string" ||
       message.length > 1000
     )
@@ -56,8 +56,11 @@ export async function PATCH(request: Request) {
     const saved = await sql.begin(async (tx) => {
       await tx`SELECT pg_advisory_xact_lock(513280)`;
       const [old] =
-        await tx`SELECT id,diaper,gift FROM participations WHERE google_owner=${session.owner_id} FOR UPDATE`;
+        await tx`SELECT id,diaper,gift FROM participations WHERE id=${session.owner_id} OR google_owner=${session.owner_id} FOR UPDATE`;
       if (!old || id !== old.id) return false;
+      const phone = contact.replace(/\D/g, "");
+      const [duplicatePhone] = await tx`SELECT id FROM participations WHERE right(regexp_replace(contact, '\\D', '', 'g'), 10) = ${phone.slice(-10)} AND id <> ${old.id}`;
+      if (duplicatePhone) return "phone";
       const items = await tx<CatalogItem[]>`SELECT * FROM gift_stock`;
       if (
         old.diaper
@@ -66,10 +69,12 @@ export async function PATCH(request: Request) {
           : !!diaper || !!gift
       )
         return false;
-      await tx`UPDATE participations SET name=${name.trim()},relationship=${relationship.trim()},contact=${contact.trim()},message=${message.trim()},diaper=${diaper || null},gift=${gift || null} WHERE id=${old.id}`;
+      await tx`UPDATE participations SET name=${name.trim()},relationship=${relationship.trim()},contact=${phone},message=${message.trim()},diaper=${diaper || null},gift=${gift || null} WHERE id=${old.id}`;
       return true;
     });
-    return saved
+    return saved === "phone"
+      ? Response.json({ error: "Este WhatsApp já está associado a outra participação." }, { status: 409 })
+      : saved
       ? Response.json({ ok: true })
       : Response.json(
           {

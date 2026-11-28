@@ -4,6 +4,7 @@ export type CatalogItem = {
   kind: "diaper" | "gift";
   name: string;
   brands: string[];
+  suggestionUrl?: string | null;
   quantity: number;
   active: boolean;
   reserved: number;

@@ -12,11 +12,16 @@ export default function Home() {
 
   const enterGoogle = useCallback((entry: GoogleEntry) => {
     pickedIdentity.current = true;
+    if (entry.registered) {
+      location.assign("/perfil");
+      return;
+    }
     setGoogleEntry(entry);
     setChoosing(false);
     setStarted(true);
   }, []);
   const [open, setOpen] = useState(false);
+  const [sessionReady, setSessionReady] = useState(DEMO_MODE);
   const [started, setStarted] = useState(false);
   const [returningGuest, setReturningGuest] = useState(false);
   const [guestName, setGuestName] = useState("");
@@ -25,7 +30,7 @@ export default function Home() {
     const invite = new URLSearchParams(location.search).get("familia");
     if (invite !== null) {
       setSponsor(invite);
-
+      setSessionReady(true);
       setChoosing(true);
       return;
     }
@@ -37,7 +42,8 @@ export default function Home() {
           setReturningGuest(entry.registered);
           setGuestName(entry.receipt.name);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setSessionReady(true));
   }, []);
   return (
     <MotionConfig reducedMotion="user">
@@ -51,9 +57,9 @@ export default function Home() {
         {choosing ? (
           <EntryChoice
             onGoogle={enterGoogle}
-            onGuest={() => {
+            onWhatsAppNew={(phone) => {
               pickedIdentity.current = true;
-              setGoogleEntry(null);
+              setGoogleEntry({ receipt: { id: crypto.randomUUID(), name: "", contact: phone, whatsapp: true }, registered: false, avatar: null, seat: null });
               setChoosing(false);
               setStarted(true);
             }}
@@ -139,13 +145,12 @@ export default function Home() {
                   className="primary"
                   tabIndex={open ? 0 : -1}
                   onClick={() => {
-                    if (returningGuest && googleEntry?.avatar)
-                      location.assign("/jardim");
-                    else if (returningGuest) setStarted(true);
+                    if (returningGuest && googleEntry?.registered)
+                      location.assign("/perfil");
                     else setChoosing(true);
                   }}
                 >
-                  {returningGuest ? "Ir para o jardim" : "Quero participar"}
+                  {returningGuest ? "Ir para o meu perfil" : "Quero participar"}
                 </button>
                 <small>Com amor, Amanda e Kennedi</small>
               </motion.article>
@@ -153,6 +158,7 @@ export default function Home() {
               {!open && (
                 <button
                   className="wax-seal"
+                    disabled={!sessionReady}
                   onClick={() => setOpen(true)}
                   aria-label="Abrir o convite"
                 >
@@ -161,7 +167,7 @@ export default function Home() {
               )}
             </div>
             <p className="open-hint">
-              {!open && "Toque no selo para abrir o convite"}
+              {!open && (sessionReady ? "Toque no selo para abrir o convite" : "Preparando seu convite…")}
             </p>
             <div className="invitation-footer">
               FEITO DE AFETO &nbsp; · &nbsp; GUARDADO PARA SEMPRE

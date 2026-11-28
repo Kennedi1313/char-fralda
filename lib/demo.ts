@@ -77,9 +77,19 @@ export async function demoApi<T>(
   const stock=catalog.map(i=>({...i,reserved:rows.filter(r=>r.diaper===i.id||r.gift===i.id).length}));
   if(url.includes("/api/profile"))throw Error("Entre com o Google pelo convite para acessar seu perfil.");
   if(url.includes("/api/catalog")){
+    if(options?.method==="DELETE"){
+      const id=new URL(url,"https://demo.local").searchParams.get("id");
+      const index=stock.findIndex(i=>i.id===id);
+      if(index>=0){
+        if(stock[index].reserved)throw Error("Alguém já escolheu este item. Você pode arquivá-lo em Editar.");
+        catalog.splice(index,1);
+      }
+      return {ok:true} as T;
+    }
     if(options?.method!=="POST")return stock as T;
     const index=catalog.findIndex(i=>i.id===body.id);
     if(index>=0 && body.quantity<stock[index].reserved)throw Error("A quantidade deve incluir as reservas existentes.");
+    if(index>=0 && stock[index].reserved && stock[index].kind!==body.kind)throw Error("Alguém já escolheu este item. Arquive-o e cadastre outro com o tipo correto.");
     const next={...body,id:body.id??crypto.randomUUID(),reserved:0};
     if(index>=0)catalog[index]=next;else catalog.push(next);
     return {ok:true} as T;

@@ -18,25 +18,31 @@ export type Registration = {
 };
 export function ParticipationForm({
   initialName = "",
+  initialContact = "",
+  whatsappEntry = false,
   onSubmit,
   busy,
   error,
   counts,
   catalog,
   family = false,
+  sponsor = false,
 }: {
   initialName?: string;
+  initialContact?: string;
+  whatsappEntry?: boolean;
   onSubmit: (form: Registration) => void;
   busy: boolean;
   error: string;
   family?: boolean;
+  sponsor?: boolean;
   catalog: CatalogItem[];
   counts: Record<string, number>;
 }) {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<Registration>({
     name: initialName,
-    contact: "",
+    contact: initialContact,
     relationship: "",
     diaper: "",
     gift: "",
@@ -47,7 +53,7 @@ export function ParticipationForm({
   const [mimosOpen, setMimosOpen] = useState(false);
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!family && step < 2) {
+    if (!family && !sponsor && step < 2) {
       setStep(step + 1);
       window.scrollTo({ top: 0 });
       return;
@@ -68,7 +74,7 @@ export function ParticipationForm({
     <>
 
       <ol className="form-stepper">
-        {(family ? ["Convite da família"] : ["Sobre você", "Presentes", "Seu recado"]).map((label, i) => (
+        {(family ? ["Convite da família"] : sponsor ? ["Sobre você"] : ["Sobre você", "Presentes", "Seu recado"]).map((label, i) => (
           <li key={label} aria-current={step === i ? "step" : undefined}>
             <span>{i < step ? "✓" : i + 1}</span>
             {label}
@@ -123,17 +129,21 @@ export function ParticipationForm({
               </label>
             )}
             <label>
-              Contato <small>opcional, só a família vê</small>
+              WhatsApp <small>obrigatório para acessar seu perfil</small>
               <input
-                maxLength={150}
+                type="tel"
+                autoComplete="tel"
+                required
+                minLength={10}
+                maxLength={20}
                 value={form.contact}
                 onChange={(e) => setForm({ ...form, contact: e.target.value })}
-                placeholder="WhatsApp ou e-mail"
+                placeholder="(00) 00000-0000"
               />
             </label>
           </>
         )}
-        {step === 1 && (
+        {step === 1 && !sponsor && (
           <>
 
             <div className="present-options">
@@ -201,7 +211,7 @@ export function ParticipationForm({
             </div>
           </>
         )}
-        {step === 2 && (
+        {step === 2 && !sponsor && (
           <>
             <h2>Um recado para Estêvão</h2>
             <p>Um desejo, uma lembrança ou um simples “estamos aqui”.</p>
@@ -242,7 +252,7 @@ export function ParticipationForm({
           <button className="primary" disabled={busy || (step===1 && !catalog.some(i=>i.id===form.diaper && i.active && i.quantity>i.reserved))}>
             {busy
               ? "Salvando…"
-              : family ? "Criar meu personagem" : step === 2
+              : family ? "Criar meu personagem" : sponsor ? "Criar meu perfil" : step === 2
                 ? "Confirmar meu carinho"
                 : "Continuar"}
           </button>

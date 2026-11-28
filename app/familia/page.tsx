@@ -61,7 +61,7 @@ export default function Family() {
   return (
     <main className="shell family">
       <a href="/" className="brand">
-        ✿ jardim do Estêvão
+        Jardim do Estêvão
       </a>
       <h1>Painel da família</h1>
       {error && (
@@ -124,11 +124,13 @@ export default function Family() {
             </button>
           </nav>
           {tab === "catalog" ? (
+            <>
             <CatalogEditor
               items={items}
               password={password}
               reload={reloadCatalog}
             />
+            </>
           ) : (
             <>
               <h2>Lista de participações</h2>
@@ -181,9 +183,6 @@ export default function Family() {
               </div>
             </>
           )}
-          <a className="account-back" href="/jardim">
-            Visitar o jardim
-          </a>
           <GuestDialog
             guest={guest}
             catalog={items}

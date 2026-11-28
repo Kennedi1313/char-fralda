@@ -22,18 +22,17 @@ export default function ProfilePage() {
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState("");
   async function load() {
+    const stockRequest = api<CatalogItem[]>("/api/catalog").catch(() => []);
+    let person: Profile;
     try {
-      const [person, stock] = await Promise.all([
-        api<Profile>("/api/profile"),
-        api<CatalogItem[]>("/api/catalog"),
-      ]);
+      person = await api<Profile>("/api/profile");
       setProfile(person);
       setDraft(person);
-      setItems(stock);
     } catch (e) {
       setStatus((e as Error).message);
       return false;
     }
+    setItems(await stockRequest);
     return true;
   }
   useEffect(() => {
@@ -174,9 +173,12 @@ export default function ProfilePage() {
                   ))}
                 </datalist>
                 <label>
-                  Contato <small>apenas a família vê</small>
+                  WhatsApp <small>obrigatório para acessar seu perfil</small>
                   <input
-                    maxLength={150}
+                    type="tel"
+                    required
+                    minLength={10}
+                    maxLength={20}
                     value={draft.contact}
                     onChange={(e) => set("contact", e.target.value)}
                   />
@@ -257,19 +259,13 @@ export default function ProfilePage() {
                   <dt>Recado no jardim</dt>
                   <dd>{profile.message || "Ainda sem recado"}</dd>
                 </dl>
-                <section className="profile-reservation">
+                {profile.diaper && <section className="profile-reservation">
                   <h3>
                     <Gift size={19} /> Meu presente
                   </h3>
-                  {profile.diaper ? (
-                    <>
-                      <strong>{catalogName(items, profile.diaper)}</strong>
-                      <p>{catalogName(items, profile.gift)}</p>
-                    </>
-                  ) : (
-                    <p>Você participa como acompanhante da família.</p>
-                  )}
-                </section>
+                  <strong>{catalogName(items, profile.diaper)}</strong>
+                  <p>{catalogName(items, profile.gift)}</p>
+                </section>}
               </>
             )}
           </section>

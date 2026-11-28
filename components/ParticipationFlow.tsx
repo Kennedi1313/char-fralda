@@ -1,6 +1,6 @@
 "use client";
 import type { CatalogItem } from "../lib/catalog";
-import { Flower2 } from "lucide-react";
+import { Flower2, UserRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -58,9 +58,10 @@ export function ParticipationFlow({
   const [characterSaved, setCharacterSaved] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [inviteLink, setInviteLink] = useState("");
+  const [chosenGifts, setChosenGifts] = useState<{ diaper: string; gift: string } | null>(null);
   const router = useRouter();
   const initialGuest = useRef<Receipt | null>(null);
-  const [signedIn, setSignedIn] = useState(!!googleEntry);
+  const [signedIn, setSignedIn] = useState(!!googleEntry && !googleEntry.receipt.whatsapp);
   const linked = useCallback((entry: GoogleEntry) => {
     setReceipt(entry.receipt);
     setSignedIn(true);
@@ -113,8 +114,7 @@ export function ParticipationFlow({
       if (googleEntry) {
         setReceipt(googleEntry.receipt);
         if (googleEntry.registered) {
-          if (googleEntry.avatar) router.replace("/jardim");
-          else setStage("character");
+          location.assign("/perfil");
           return;
         }
       }
@@ -137,6 +137,7 @@ export function ParticipationFlow({
   async function submit(form: Registration) {
     setError("");
     setBusy(true);
+    setChosenGifts({ diaper: form.diaper, gift: form.gift });
     const identity = receipt
       ? { ...receipt, name: form.name, family: sponsor !== null }
       : {
@@ -151,8 +152,9 @@ export function ParticipationFlow({
     try {
       await api(
         "/api/participations",
-        jsonRequest({ ...identity, ...form, sponsor, account: signedIn }),
+        jsonRequest({ ...identity, ...form, sponsor, account: signedIn, whatsappAccount: !!googleEntry?.receipt.whatsapp }),
       );
+      if (googleEntry?.receipt.whatsapp) setSignedIn(true);
       setStage(sponsor !== null ? "character" : "invitation");
     } catch (e) {
       setError((e as Error).message);
@@ -177,7 +179,7 @@ export function ParticipationFlow({
         setStage("garden");
       } else {
         if (!signedIn && receipt) passGuestToGarden(receipt);
-        router.push("/jardim");
+    router.push("/jardim");
       }
     } catch (e) {
       setError((e as Error).message);
@@ -273,14 +275,14 @@ export function ParticipationFlow({
             <span className="eyebrow">SEU CANTINHO NESSA HISTÓRIA</span>
           </div>
           }
-          {signedIn && <a className="text-button" href="/perfil">Meu perfil</a>}
+          {signedIn && <a className="secondary profile-nav-button" href="/perfil"><UserRound size={17} aria-hidden="true" /> Perfil</a>}
           {canChooseSeat && !receipt?.family && (
             <button
               id="invite-family-button"
               className="secondary"
               onClick={shareInvite}
             >
-              Convidar minha família
+              Trazer minha família
             </button>
           )}
         </header>
@@ -302,7 +304,7 @@ export function ParticipationFlow({
               <Dialog.Close className="close" aria-label="Fechar">
                 ×
               </Dialog.Close>
-              <Dialog.Title>Convidar minha família</Dialog.Title>
+              <Dialog.Title>Trazer minha família</Dialog.Title>
               <Dialog.Description>
                 Quem receber este convite pode criar um personagem e escolher
                 uma cadeira sem reservar outro presente.
@@ -427,7 +429,7 @@ export function ParticipationFlow({
                   </p>
                 </>
               )}
-              {signedIn && <p>Seu lugar está vinculado à sua conta Google.</p>}
+              {signedIn && !googleEntry?.receipt.whatsapp && <p>Seu lugar está vinculado à sua conta Google.</p>}
               <div className="seat-dialog-actions">
                 {!signedIn && !DEMO_MODE && receipt && (
                   <GoogleButtonControl claim={receipt} onGoogle={linked} />
@@ -444,10 +446,13 @@ export function ParticipationFlow({
       {stage === "form" ? (
         <ParticipationForm
           initialName={googleEntry?.receipt.name ?? ""}
+          initialContact={googleEntry?.receipt.contact ?? ""}
+          whatsappEntry={!!googleEntry?.receipt.whatsapp}
           onSubmit={submit}
           busy={busy}
           error={error}
           family={sponsor !== null}
+          sponsor={sponsor !== null}
           catalog={catalog}
           counts={counts}
         />
@@ -460,6 +465,11 @@ export function ParticipationFlow({
             <br />
             {receipt?.name}!
           </h2>
+          <section className="gift-receipt">
+            <h3>Seu carinho para o Estêvão</h3>
+            {chosenGifts?.diaper && <p><strong>Fralda</strong><span>{catalog.find((item) => item.id === chosenGifts.diaper)?.name ?? chosenGifts.diaper}</span></p>}
+            {chosenGifts?.gift && <p><strong>Mimo</strong><span>{catalog.find((item) => item.id === chosenGifts.gift)?.name ?? chosenGifts.gift.replace(/^custom:/, "")}</span></p>}
+          </section>
           <div className="garden-invite">
             <h3>Quer deixar um pedacinho de você no jardim?</h3>
             <p>

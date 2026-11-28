@@ -355,6 +355,7 @@ select {
   background: #fffdf8;
   color: var(--ink);
   margin-top: 8px;
+  margin-bottom: 8px;
 }
 textarea {
   resize: vertical;

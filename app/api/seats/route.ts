@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const rows =
       await sql`UPDATE participations SET avatar = ${sql.json(avatar)},
       seat = CASE WHEN ${avatarOnly === true} THEN seat ELSE ${seat ?? null}::integer END
-      WHERE id = ${id} AND (google_owner = ${owner} OR
+      WHERE id = ${id} AND (id = ${owner} OR google_owner = ${owner} OR
         (google_owner IS NULL AND token_hash = ${guestHash} AND guest_edit_until > now() AND
           (seat IS NULL OR (${avatarOnly !== true} AND seat = ${seat ?? null} AND avatar = ${sql.json(avatar)}))))
       RETURNING id`;

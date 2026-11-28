@@ -1,7 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRef, useState, type FormEvent } from "react";
-import { PackagePlus, Pencil, Archive, PackageCheck } from "lucide-react";
+import { PackagePlus, Pencil, Trash2, Archive, PackageCheck } from "lucide-react";
 import { api, jsonRequest } from "../lib/client";
 import type { CatalogItem } from "../lib/catalog";
 
@@ -11,6 +11,7 @@ type Draft = {
   kind: CatalogItem["kind"];
   name: string;
   brands: string;
+  suggestionUrl: string;
   quantity: number;
   active: boolean;
 };
@@ -18,6 +19,7 @@ const empty: Draft = {
   kind: "diaper",
   name: "",
   brands: "",
+  suggestionUrl: "",
   quantity: 1,
   active: true,
 };
@@ -38,7 +40,28 @@ export function CatalogEditor({
   function edit(button: HTMLButtonElement, item?: CatalogItem) {
     opener.current = button;
     setNotice("");
-    setDraft(item ? { ...item, brands: item.brands.join(", ") } : { ...empty,createKey:crypto.randomUUID() });
+    setDraft(item ? { ...item, suggestionUrl: item.suggestionUrl ?? "", brands: item.brands.join(", ") } : { ...empty,createKey:crypto.randomUUID() });
+  }
+  async function remove(item: CatalogItem) {
+    if (item.reserved) {
+      setNotice("Alguém já escolheu este item. Você pode arquivá-lo em Editar.");
+      return;
+    }
+    if (!window.confirm(`Excluir “${item.name}” da lista de presentes?`)) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      await api("/api/catalog?id=" + encodeURIComponent(item.id), {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + password },
+      });
+      await reload();
+      setNotice("Item excluído.");
+    } catch (error) {
+      setNotice((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -142,6 +165,10 @@ export function CatalogEditor({
               onChange={(e) => setDraft({ ...draft, brands: e.target.value })}
             />
           </label>
+          {draft.kind === "gift" && <label>
+            Link de sugestão para este mimo <small>opcional</small>
+            <input type="url" maxLength={500} value={draft.suggestionUrl} onChange={(e) => setDraft({ ...draft, suggestionUrl: e.target.value })} placeholder="https://…" />
+          </label>}
           <label>
             Disponibilidade
             <select
@@ -203,6 +230,7 @@ export function CatalogEditor({
                         : "Arquivado"}
                     </small>
                   </div>
+                  <div className="stock-actions">
                   <button
                     className="icon-action"
                     aria-label={"Editar " + i.name}
@@ -211,6 +239,11 @@ export function CatalogEditor({
                   >
                     <Pencil size={16} />
                   </button>
+                  <button className="icon-action" aria-label={"Excluir " + i.name}
+                    disabled={busy} onClick={() => remove(i)}>
+                    <Trash2 size={16} />
+                  </button>
+                  </div>
                 </article>
               ))}
           </div>

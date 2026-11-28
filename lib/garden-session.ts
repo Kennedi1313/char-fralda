@@ -21,11 +21,16 @@ export async function closeSession() {
 }
 export async function openSession(owner: string, name: string) {
   const token = randomBytes(32).toString("hex");
+  const jar = await cookies();
+  const previousToken = jar.get(cookieName)?.value;
   const sql = database();
-  await closeSession();
-  await sql`DELETE FROM garden_sessions WHERE expires_at <= now()`;
-  await sql`INSERT INTO garden_sessions VALUES (${hash(token)}, ${owner}, ${name}, now() + interval '30 days')`;
-  (await cookies()).set(cookieName, token, {
+  await sql`WITH removed AS (
+    DELETE FROM garden_sessions
+    WHERE expires_at <= now() OR token_hash = ${previousToken ? hash(previousToken) : ""}
+    RETURNING token_hash
+  )
+  INSERT INTO garden_sessions VALUES (${hash(token)}, ${owner}, ${name}, now() + interval '30 days')`;
+  jar.set(cookieName, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -35,7 +40,7 @@ export async function openSession(owner: string, name: string) {
 }
 export async function accountProfile(owner: string, name: string) {
   const [p] =
-    await database()`SELECT id, name, diaper IS NULL AS family, token_hash, avatar, seat FROM participations WHERE google_owner = ${owner}`;
+    await database()`SELECT id, name, diaper IS NULL AS family, token_hash, avatar, seat FROM participations WHERE id = ${owner} OR google_owner = ${owner} LIMIT 1`;
   return {
     receipt: {
       id: p?.id ?? owner,
