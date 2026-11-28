@@ -268,11 +268,6 @@ export function ParticipationFlow({
         aria-label="Escolha seu lugar no jardim"
       >
         <header className="experience-header">
-          {!canChooseSeat && 
-            <a href="/" className="text-button">
-              Voltar ao convite
-            </a>
-          }
           <div>
             <span className="eyebrow">SEU CANTINHO NESSA HISTÓRIA</span>
           </div>

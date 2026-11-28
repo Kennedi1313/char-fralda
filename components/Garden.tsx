@@ -13,7 +13,7 @@ export function Garden({pending=false,guests,onSeat,selected,previewAvatar,ownId
   canSelect?:boolean;previewAvatar?:AvatarType;ownId?:string;immersive?:boolean;onRefresh?:()=>void;
 }) {
   const [zoom,setZoom]=useState(immersive?1.5:1);
-  const maxZoom=5;
+  const maxZoom=10;
   const [fit,setFit]=useState(0);
   const viewport=useRef<HTMLDivElement>(null);
   const anchor=useRef<{x:number;y:number;clientX:number;clientY:number}|null>(null);
@@ -81,7 +81,7 @@ export function Garden({pending=false,guests,onSeat,selected,previewAvatar,ownId
     const media=window.matchMedia('(max-width: 700px)');
     const update=()=>{
 
-      if (immersive) setZoom(media.matches?3:1.5);
+      if (immersive) setZoom(media.matches?4:1.5);
     };
     update();
     media.addEventListener('change',update);

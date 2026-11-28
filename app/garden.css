@@ -29,7 +29,7 @@
 .credits { max-width:800px; padding:45px 0; }
 .credits li { margin:12px 0; }
 .credits pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#eeeee3; padding:20px; font-size:12px; }
-@media(max-width:700px) { .game-toolbar{padding:12px;font-size:14px}.game-toolbar small{display:none}.game-legend{font-size:11px;flex-direction:column;gap:5px}.game-map{min-width:640px}.game-viewport{max-height:76vh}.avatar-editor>.lpc-avatar{height:150px} }
+@media(max-width:700px) { .game-toolbar{padding:12px;font-size:14px}.game-legend{font-size:11px;flex-direction:column;gap:5px}.game-map{min-width:640px}.game-viewport{max-height:76vh}.avatar-editor>.lpc-avatar{height:150px} }
 @media(prefers-reduced-motion:reduce) { .fireflies circle{animation:none;opacity:.7} }
 
 /* Keep the map mounted while guest positions arrive. */

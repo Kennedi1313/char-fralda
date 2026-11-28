@@ -94,8 +94,7 @@
   .character-podium:has(.avatar-turntable) { width:min(100%,250px); height:auto; }
   .avatar-turntable > .avatar { max-height:135px; }
   .body-choices { gap:4px; }
-  .garden-screen .experience-header > div { display:none; }
-  .garden-screen .experience-header { flex-wrap:wrap; gap:6px; padding:8px; min-height:50px; }
+  .garden-screen .experience-header { flex-wrap:wrap; gap:6px; padding:8px; }
   .garden-screen .experience-header button { min-width:0; white-space:normal; padding:8px; font-size:13px; }
 }
 
