@@ -84,7 +84,7 @@ export default function ProfilePage() {
           <ArrowLeft size={16} /> Voltar ao convite
         </a>
         <a className="account-back" href="/jardim">
-          <ArrowRight size={16} /> Ir ao Jardim
+          Ir ao Jardim <ArrowRight size={16} />
         </a>
       </div>
       <h1>Meu perfil</h1>
