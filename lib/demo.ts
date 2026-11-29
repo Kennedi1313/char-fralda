@@ -1,8 +1,13 @@
 import { CUSTOM_GIFT_PREFIX, diapers, gifts } from "../data/items";
 import { palette, Participation } from "./types";
 
-import { validSelection,type CatalogItem } from "./catalog";
-const catalog:CatalogItem[]=[...diapers,...gifts].map(i=>({...i,kind:i.category==="diaper"?"diaper":"gift",active:true,reserved:0}));
+import { validSelection, type CatalogItem } from "./catalog";
+const catalog: CatalogItem[] = [...diapers, ...gifts].map((i) => ({
+  ...i,
+  kind: i.category === "diaper" ? "diaper" : "gift",
+  active: true,
+  reserved: 0,
+}));
 
 export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 let sessionGuests: Participation[] | undefined;
@@ -74,27 +79,40 @@ export async function demoApi<T>(
 ): Promise<T> {
   const rows = demoGuests();
   const body = options?.body ? JSON.parse(String(options.body)) : null;
-  const stock=catalog.map(i=>({...i,reserved:rows.filter(r=>r.diaper===i.id||r.gift===i.id).length}));
-  if(url.includes("/api/profile"))throw Error("Entre com o Google pelo convite para acessar seu perfil.");
-  if(url.includes("/api/catalog")){
-    if(options?.method==="DELETE"){
-      const id=new URL(url,"https://demo.local").searchParams.get("id");
-      const index=stock.findIndex(i=>i.id===id);
-      if(index>=0){
-        if(stock[index].reserved)throw Error("Alguém já escolheu este item. Você pode arquivá-lo em Editar.");
-        catalog.splice(index,1);
+  const stock = catalog.map((i) => ({
+    ...i,
+    reserved: rows.filter((r) => r.diaper === i.id || r.gift === i.id).length,
+  }));
+  if (url.includes("/api/profile"))
+    throw Error("Entre com o Google pelo convite para acessar seu perfil.");
+  if (url.includes("/api/catalog")) {
+    if (options?.method === "DELETE") {
+      const id = new URL(url, "https://demo.local").searchParams.get("id");
+      const index = stock.findIndex((i) => i.id === id);
+      if (index >= 0) {
+        if (stock[index].reserved)
+          throw Error(
+            "Alguém já escolheu este item. Você pode arquivá-lo em Editar.",
+          );
+        catalog.splice(index, 1);
       }
-      return {ok:true} as T;
+      return { ok: true } as T;
     }
-    if(options?.method!=="POST")return stock as T;
-    const index=catalog.findIndex(i=>i.id===body.id);
-    if(index>=0 && body.quantity<stock[index].reserved)throw Error("A quantidade deve incluir as reservas existentes.");
-    if(index>=0 && stock[index].reserved && stock[index].kind!==body.kind)throw Error("Alguém já escolheu este item. Arquive-o e cadastre outro com o tipo correto.");
-    const next={...body,id:body.id??crypto.randomUUID(),reserved:0};
-    if(index>=0)catalog[index]=next;else catalog.push(next);
-    return {ok:true} as T;
+    if (options?.method !== "POST") return stock as T;
+    const index = catalog.findIndex((i) => i.id === body.id);
+    if (index >= 0 && body.quantity < stock[index].reserved)
+      throw Error("A quantidade deve incluir as reservas existentes.");
+    if (index >= 0 && stock[index].reserved && stock[index].kind !== body.kind)
+      throw Error(
+        "Alguém já escolheu este item. Arquive-o e cadastre outro com o tipo correto.",
+      );
+    const next = { ...body, id: body.id ?? crypto.randomUUID(), reserved: 0 };
+    if (index >= 0) catalog[index] = next;
+    else catalog.push(next);
+    return { ok: true } as T;
   }
-  if(url.includes("availability"))return Object.fromEntries(stock.map(i=>[i.id,i.reserved])) as T;
+  if (url.includes("availability"))
+    return Object.fromEntries(stock.map((i) => [i.id, i.reserved])) as T;
   if (url.includes("seats")) {
     const person = rows.find((row) => row.id === body.id);
     if (!person) throw new Error("Confirme sua participação primeiro.");
@@ -114,9 +132,14 @@ export async function demoApi<T>(
   }
   if (options?.method === "POST") {
     if (
-      body.sponsor != null ? !rows.some(row=>row.id===body.sponsor.split(".")[0] && row.diaper)
-        : !validSelection(stock,"diaper",body.diaper) || !validSelection(stock,"gift",body.gift)
-    ) throw new Error("Confira os presentes disponíveis.");
+      body.sponsor != null
+        ? !rows.some(
+            (row) => row.id === body.sponsor.split(".")[0] && row.diaper,
+          )
+        : !validSelection(stock, "diaper", body.diaper) ||
+          !validSelection(stock, "gift", body.gift)
+    )
+      throw new Error("Confira os presentes disponíveis.");
     if (!rows.some((row) => row.id === body.id)) {
       const { token: _token, ...participation } = body;
       rows.push({

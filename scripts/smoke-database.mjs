@@ -90,8 +90,10 @@ try {
   ).filter((seat) => !occupiedSeats.has(seat));
   check(freeSeats.length > 0);
   const catalog = await request("/api/catalog");
-  const catalogIds = new Set(catalog.map(item => item.id));
-  const diapers = catalog.filter(item => item.kind === "diaper" && item.active);
+  const catalogIds = new Set(catalog.map((item) => item.id));
+  const diapers = catalog.filter(
+    (item) => item.kind === "diaper" && item.active,
+  );
   const availability = await request("/api/availability");
   checkAvailability(availability);
   const remaining = diapers.flatMap((item) =>

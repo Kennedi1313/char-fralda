@@ -142,12 +142,21 @@ export function EntryChoice({
     <InvitationSheet onBack={onBack}>
       <div className="sheet-entry">
         <h2>Entre ou participe</h2>
-        <p>Com Google ou WhatsApp, você acessa seu perfil ou continua sua participação.</p>
-        <div className="entry-primary"><GoogleButtonControl onGoogle={onGoogle} /></div>
+        <p>
+          Com Google ou WhatsApp, você acessa seu perfil ou continua sua
+          participação.
+        </p>
+        <div className="entry-primary">
+          <GoogleButtonControl onGoogle={onGoogle} />
+        </div>
         <div className="entry-divider">ou pelo WhatsApp</div>
         <div className="whatsapp-login-card">
           <h3>Acesse seu perfil</h3>
-          <WhatsAppAccess onGoogle={onGoogle} onWhatsAppNew={onWhatsAppNew} onError={setError} />
+          <WhatsAppAccess
+            onGoogle={onGoogle}
+            onWhatsAppNew={onWhatsAppNew}
+            onError={setError}
+          />
         </div>
         {error && <p role="alert">{error}</p>}
       </div>
@@ -155,21 +164,53 @@ export function EntryChoice({
   );
 }
 
-function WhatsAppAccess({ onGoogle, onWhatsAppNew, onError }: { onGoogle: (entry: GoogleEntry) => void; onWhatsAppNew: (phone: string) => void; onError: (message: string) => void }) {
+function WhatsAppAccess({
+  onGoogle,
+  onWhatsAppNew,
+  onError,
+}: {
+  onGoogle: (entry: GoogleEntry) => void;
+  onWhatsAppNew: (phone: string) => void;
+  onError: (message: string) => void;
+}) {
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   async function access(event: React.FormEvent) {
-    event.preventDefault(); setBusy(true); onError("");
+    event.preventDefault();
+    setBusy(true);
+    onError("");
     try {
-      const result = await api<GoogleEntry | { mode: "new"; phone: string }>("/api/auth/whatsapp", jsonRequest({ phone }));
+      const result = await api<GoogleEntry | { mode: "new"; phone: string }>(
+        "/api/auth/whatsapp",
+        jsonRequest({ phone }),
+      );
       if ("mode" in result) onWhatsAppNew(result.phone);
       else onGoogle({ ...result, registered: true });
-    } catch (error) { onError((error as Error).message); }
-    finally { setBusy(false); }
+    } catch (error) {
+      onError((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
-  return <form onSubmit={access}>
-    <label>WhatsApp<input type="tel" autoComplete="tel" required minLength={10} maxLength={20} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(00) 00000-0000" /></label>
-    <button className="primary" disabled={busy}>{busy ? "Verificando…" : "Continuar"}</button>
-    <small>Se já houver um perfil com esse número, vamos abri-lo.</small>
-  </form>;
+  return (
+    <form onSubmit={access}>
+      <label>
+        WhatsApp
+        <input
+          type="tel"
+          autoComplete="tel"
+          required
+          minLength={10}
+          maxLength={20}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          placeholder="(00) 00000-0000"
+        />
+      </label>
+      <button className="primary" disabled={busy}>
+        {busy ? "Verificando…" : "Continuar"}
+      </button>
+      <small>Se já houver um perfil com esse número, vamos abri-lo.</small>
+    </form>
+  );
 }

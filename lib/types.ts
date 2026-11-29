@@ -4,11 +4,12 @@ export type Avatar = {
   hair: string;
   shirt: string;
   style: number;
-  body?: 'male' | 'female';
+  body?: "male" | "female";
   skinTone?: string;
   parts?: Partial<Record<AvatarCategory, { id: string; color: string }>>;
 };
-export type AvatarCategory = 'hair' | 'top' | 'bottom' | 'shoes' | 'hat' | 'beard' | 'accessory' | 'cape';
+export type AvatarCategory =
+  "hair" | "top" | "bottom" | "shoes" | "hat" | "beard" | "accessory" | "cape";
 export type Participation = {
   id: string;
   name: string;

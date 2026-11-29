@@ -1,9 +1,7 @@
 "use client";
 import type { CatalogItem } from "../lib/catalog";
-import { Flower2, UserRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import * as Dialog from "@radix-ui/react-dialog";
 import {
   api,
   jsonRequest,
@@ -16,18 +14,12 @@ import {
   defaultAvatar,
   Participation,
 } from "../lib/types";
-import { Avatar } from "./Avatar";
 import { InvitationSheet } from "./InvitationSheet";
-import { Garden } from "./Garden";
-import { GuestDialog } from "./GuestDialog";
 import { CharacterCreator } from "./CharacterCreator";
 import { ParticipationForm, Registration } from "./ParticipationForm";
+import { GardenStage } from "./GardenStage";
 
-import {
-  GoogleButtonControl,
-  type GoogleEntry,
-  type Identity as Receipt,
-} from "./EntryChoice";
+import { type GoogleEntry, type Identity as Receipt } from "./EntryChoice";
 type Stage = "form" | "invitation" | "character" | "garden";
 export function ParticipationFlow({
   onClose,
@@ -44,8 +36,8 @@ export function ParticipationFlow({
 }) {
   const [stage, setStage] = useState<Stage>(startInGarden ? "garden" : "form");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [catalog,setCatalog] = useState<CatalogItem[]>([]);
-  const counts = Object.fromEntries(catalog.map(i=>[i.id,i.reserved]));
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const counts = Object.fromEntries(catalog.map((i) => [i.id, i.reserved]));
   const [guests, setGuests] = useState<Participation[]>([]);
   const [avatar, setAvatar] = useState<AvatarType>(defaultAvatar);
   const [seat, setSeat] = useState<number>();
@@ -58,10 +50,15 @@ export function ParticipationFlow({
   const [characterSaved, setCharacterSaved] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [inviteLink, setInviteLink] = useState("");
-  const [chosenGifts, setChosenGifts] = useState<{ diaper: string; gift: string } | null>(null);
+  const [chosenGifts, setChosenGifts] = useState<{
+    diaper: string;
+    gift: string;
+  } | null>(null);
   const router = useRouter();
   const initialGuest = useRef<Receipt | null>(null);
-  const [signedIn, setSignedIn] = useState(!!googleEntry && !googleEntry.receipt.whatsapp);
+  const [signedIn, setSignedIn] = useState(
+    !!googleEntry && !googleEntry.receipt.whatsapp,
+  );
   const linked = useCallback((entry: GoogleEntry) => {
     setReceipt(entry.receipt);
     setSignedIn(true);
@@ -99,11 +96,14 @@ export function ParticipationFlow({
               setCharacterSaved(true);
             }
           }
-          if(account && own){
-            const action=new URLSearchParams(location.search).get("acao");
-            if(action==="personagem")setStage("character");
-            if(action==="cadeira" && own.avatar){setSeated(false);setSeat(undefined);}
-            if(action)history.replaceState(history.state,"","/jardim");
+          if (account && own) {
+            const action = new URLSearchParams(location.search).get("acao");
+            if (action === "personagem") setStage("character");
+            if (action === "cadeira" && own.avatar) {
+              setSeated(false);
+              setSeat(undefined);
+            }
+            if (action) history.replaceState(history.state, "", "/jardim");
           }
           setGardenReady(true);
         })
@@ -152,7 +152,13 @@ export function ParticipationFlow({
     try {
       await api(
         "/api/participations",
-        jsonRequest({ ...identity, ...form, sponsor, account: signedIn, whatsappAccount: !!googleEntry?.receipt.whatsapp }),
+        jsonRequest({
+          ...identity,
+          ...form,
+          sponsor,
+          account: signedIn,
+          whatsappAccount: !!googleEntry?.receipt.whatsapp,
+        }),
       );
       if (googleEntry?.receipt.whatsapp) setSignedIn(true);
       setStage(sponsor !== null ? "character" : "invitation");
@@ -179,7 +185,7 @@ export function ParticipationFlow({
         setStage("garden");
       } else {
         if (!signedIn && receipt) passGuestToGarden(receipt);
-    router.push("/jardim");
+        router.push("/jardim");
       }
     } catch (e) {
       setError((e as Error).message);
@@ -265,181 +271,49 @@ export function ParticipationFlow({
   const canChooseSeat = !!receipt && characterSaved;
   if (stage === "garden")
     return (
-      <section
-        className="garden-screen immersive-screen"
-        aria-label="Escolha seu lugar no jardim"
-      >
-        <header className="experience-header">
-          {!signedIn &&
-          <div>
-            <span className="eyebrow">SEU CANTINHO NESSA HISTÓRIA</span>
-          </div>
+      <GardenStage
+        signedIn={signedIn}
+        receipt={receipt}
+        googleEntry={googleEntry}
+        guests={guests}
+        avatar={avatar}
+        seat={seat}
+        seated={seated}
+        canChooseSeat={canChooseSeat}
+        gardenReady={gardenReady}
+        error={error}
+        busy={busy}
+        detail={detail}
+        showSeatSuccess={showSeatSuccess}
+        inviteLink={inviteLink}
+        copyStatus={copyStatus}
+        onShareInvite={shareInvite}
+        onCopyInvite={copyInvite}
+        onInviteDialogChange={(open) => {
+          if (!open) setInviteLink("");
+        }}
+        onSeatClick={(number, person) => {
+          if (!canChooseSeat) {
+            if (person) setDetail(person);
+            return;
           }
-          {signedIn && <a className="secondary profile-nav-button" href="/perfil"><UserRound size={17} aria-hidden="true" /> Perfil</a>}
-          {canChooseSeat && !receipt?.family && (
-            <button
-              id="invite-family-button"
-              className="secondary"
-              onClick={shareInvite}
-            >
-              Trazer minha família
-            </button>
-          )}
-        </header>
-        <Dialog.Root
-          open={!!inviteLink}
-          onOpenChange={(open) => {
-            if (!open) setInviteLink("");
-          }}
-        >
-          <Dialog.Portal>
-            <Dialog.Overlay className="overlay" />
-            <Dialog.Content
-              className="dialog family-invite-dialog"
-              onCloseAutoFocus={(event) => {
-                event.preventDefault();
-                document.getElementById("invite-family-button")?.focus();
-              }}
-            >
-              <Dialog.Close className="close" aria-label="Fechar">
-                ×
-              </Dialog.Close>
-              <Dialog.Title>Trazer minha família</Dialog.Title>
-              <Dialog.Description>
-                Quem receber este convite pode criar um personagem e escolher
-                uma cadeira sem reservar outro presente.
-              </Dialog.Description>
-              <label>
-                Envie este link para sua família
-                <input
-                  readOnly
-                  value={inviteLink}
-                  onFocus={(e) => e.target.select()}
-                />
-              </label>
-              <button className="primary" onClick={copyInvite}>
-                Copiar link
-              </button>
-              <p role="status">{copyStatus}</p>
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
-        {gardenReady && !canChooseSeat && error && <p role="alert">{error}</p>}
-        <div className="garden-map-region">
-          <Garden
-            pending={!gardenReady}
-            guests={guests}
-            selected={seat}
-            previewAvatar={avatar}
-            canSelect={canChooseSeat && !seated}
-            ownId={receipt?.id}
-            immersive
-            onRefresh={() => refreshGarden().catch((e) => setError(e.message))}
-            onSeat={(number, person) => {
-              if (!canChooseSeat) {
-                if (person) setDetail(person);
-                return;
-              }
-              if (seated && !person) return;
-              if (person && (person.id !== receipt?.id || seated))
-                setDetail(person);
-              else {
-                setSeat(number);
-                setSeated(false);
-              }
-            }}
-          />
-          {!gardenReady && (
-            <div className="garden-loading">
-              {error ? (
-                <div className="garden-loading-card">
-                  <p role="alert">{error}</p>
-                  <button
-                    className="secondary"
-                    onClick={() => location.reload()}
-                  >
-                    Tentar novamente
-                  </button>
-                </div>
-              ) : (
-                <div className="garden-loading-pill" role="status">
-                  <Flower2 size={22} aria-hidden="true" />
-                  Carregando os convidados…
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-        {canChooseSeat && (
-          <footer className="experience-footer">
-            <div className="seat-confirmation">
-              <Avatar value={avatar} />
-              <div>
-                <strong>
-                  {receipt?.name}
-                </strong>
-              </div>
-            </div>
-            {seated && !signedIn ? null : seated ? (
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={() => {
-                  setSeat(undefined);
-                  setSeated(false);
-                }}
-              >
-                Mudar de cadeira
-              </button>
-            ) : (
-              <button
-                className="primary"
-                disabled={!seat || busy}
-                onClick={saveSeat}
-              >
-                {busy
-                  ? "Guardando…"
-                  : seat
-                    ? `Confirmar cadeira ${seat}`
-                    : "Escolha uma cadeira"}
-              </button>
-            )}
-          </footer>
-        )}
-        <GuestDialog guest={detail} close={() => setDetail(null)} />
-        <Dialog.Root open={showSeatSuccess} onOpenChange={setShowSeatSuccess}>
-          <Dialog.Portal>
-            <Dialog.Overlay className="overlay" />
-            <Dialog.Content className="dialog">
-              <Dialog.Close className="close" aria-label="Fechar">
-                ×
-              </Dialog.Close>
-              <Dialog.Title>Você já está sentado no jardim!</Dialog.Title>
-              <Dialog.Description>
-                {DEMO_MODE
-                  ? "Sua presença está confirmada nesta demonstração. No site publicado, todos poderão ver você no jardim."
-                  : "Sua presença está confirmada e agora todos podem ver você no jardim."}
-              </Dialog.Description>
-              {!signedIn && !DEMO_MODE && receipt && (
-                <>
-                  <p>
-                    Quer poder voltar e mudar seu visual ou sua cadeira? Vincule
-                    o Google para guardar este mesmo personagem e presente na
-                    sua conta.
-                  </p>
-                </>
-              )}
-              {signedIn && !googleEntry?.receipt.whatsapp && <p>Seu lugar está vinculado à sua conta Google.</p>}
-              <div className="seat-dialog-actions">
-                {!signedIn && !DEMO_MODE && receipt && (
-                  <GoogleButtonControl claim={receipt} onGoogle={linked} />
-                )}
-                <Dialog.Close className="primary">Continuar no jardim</Dialog.Close>
-              </div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
-      </section>
+          if (seated && !person) return;
+          if (person && (person.id !== receipt?.id || seated))
+            setDetail(person);
+          else {
+            setSeat(number);
+            setSeated(false);
+          }
+        }}
+        onSeatConfirm={saveSeat}
+        onChangeSeat={() => {
+          setSeat(undefined);
+          setSeated(false);
+        }}
+        onGuestDialogClose={() => setDetail(null)}
+        onSeatSuccessDialogChange={setShowSeatSuccess}
+        onGoogleLinked={linked}
+      />
     );
   return (
     <InvitationSheet onBack={onClose}>
@@ -467,8 +341,37 @@ export function ParticipationFlow({
           </h2>
           <section className="gift-receipt">
             <h3>Seu carinho para o Estêvão</h3>
-            {chosenGifts?.diaper && <p><strong>Fralda</strong><span>{catalog.find((item) => item.id === chosenGifts.diaper)?.name ?? chosenGifts.diaper}</span></p>}
-            {chosenGifts?.gift && <p><strong>Mimo</strong><span>{catalog.find((item) => item.id === chosenGifts.gift)?.name ?? chosenGifts.gift.replace(/^custom:/, "")}</span></p>}
+            {chosenGifts?.diaper && (
+              <p>
+                <strong>Fralda</strong>
+                <span>
+                  {catalog.find((item) => item.id === chosenGifts.diaper)
+                    ?.name ?? chosenGifts.diaper}
+                </span>
+              </p>
+            )}
+            {chosenGifts?.gift && (
+              <p>
+                <strong>Mimo</strong>
+                <span>
+                  {catalog.find((item) => item.id === chosenGifts.gift)?.name ??
+                    chosenGifts.gift.replace(/^custom:/, "")}
+                </span>
+              </p>
+            )}
+            <a
+              className="primary"
+              href="/perfil"
+              style={{
+                marginTop: 20,
+                textDecoration: "none",
+                display: "block",
+                width: "100%",
+                textAlign: "center",
+              }}
+            >
+              Meu perfil
+            </a>
           </section>
           <div className="garden-invite">
             <h3>Quer deixar um pedacinho de você no jardim?</h3>
@@ -478,6 +381,12 @@ export function ParticipationFlow({
             </p>
             <button
               className="primary"
+              style={{
+                marginTop: 20,
+                display: "block",
+                width: "100%",
+                textAlign: "center",
+              }}
               onClick={() => {
                 setError("");
                 if (characterSaved || seated) enterGarden();

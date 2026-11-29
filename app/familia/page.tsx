@@ -125,11 +125,11 @@ export default function Family() {
           </nav>
           {tab === "catalog" ? (
             <>
-            <CatalogEditor
-              items={items}
-              password={password}
-              reload={reloadCatalog}
-            />
+              <CatalogEditor
+                items={items}
+                password={password}
+                reload={reloadCatalog}
+              />
             </>
           ) : (
             <>

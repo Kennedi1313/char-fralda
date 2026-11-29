@@ -40,7 +40,10 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     const owner = body.account ? session!.owner_id : null;
-    const token = owner || body.whatsappAccount ? randomBytes(32).toString("hex") : body.token;
+    const token =
+      owner || body.whatsappAccount
+        ? randomBytes(32).toString("hex")
+        : body.token;
     const sponsor = body.sponsor;
     if (
       typeof id !== "string" ||
@@ -54,11 +57,13 @@ export async function POST(request: Request) {
       contact.length > 150 ||
       contact.replace(/\D/g, "").length < 10 ||
       contact.replace(/\D/g, "").length > 13 ||
-      (contact.replace(/\D/g, "").length >= 10 && !/^\+?\d[\d ()-]{8,17}$/.test(contact.trim())) ||
+      (contact.replace(/\D/g, "").length >= 10 &&
+        !/^\+?\d[\d ()-]{8,17}$/.test(contact.trim())) ||
       typeof relationship !== "string" ||
       relationship.trim().length < 2 ||
       relationship.length > 80 ||
       typeof message !== "string" ||
+      message.trim().length === 0 ||
       message.length > 1000 ||
       (sponsor == null
         ? typeof diaper !== "string" || !diaper
@@ -99,7 +104,8 @@ export async function POST(request: Request) {
           return false;
       }
       const phone = contact.replace(/\D/g, "");
-      const [duplicatePhone] = await tx`SELECT id FROM participations WHERE right(regexp_replace(contact, '\\D', '', 'g'), 10) = ${phone.slice(-10)} AND id <> ${id}`;
+      const [duplicatePhone] =
+        await tx`SELECT id FROM participations WHERE right(regexp_replace(contact, '\\D', '', 'g'), 10) = ${phone.slice(-10)} AND id <> ${id}`;
       if (duplicatePhone) return "phone";
       await tx`INSERT INTO participations (id, token_hash, name, contact, relationship, message, public_message, diaper, gift, sponsor_id, google_owner, guest_edit_until) VALUES (${id}, ${hash(token)}, ${name.trim()}, ${phone}, ${relationship.trim()}, ${message.trim()}, ${true}, ${diaper || null}, ${storedGift}, ${sponsorId ?? null}, ${owner}, CASE WHEN ${!!owner || !!body.whatsappAccount} THEN NULL ELSE now() + interval '2 hours' END)`;
       return true;
@@ -118,7 +124,13 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     if (result === "phone")
-      return Response.json({ error: "Este WhatsApp já tem uma participação. Entre para abrir seu perfil." }, { status: 409 });
+      return Response.json(
+        {
+          error:
+            "Este WhatsApp já tem uma participação. Entre para abrir seu perfil.",
+        },
+        { status: 409 },
+      );
     if (result && body.whatsappAccount) await openSession(id, name.trim());
     return result
       ? Response.json({ id }, { status: 201 })

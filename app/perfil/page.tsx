@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Armchair, Gift, UserRound, ArrowLeft, Shirt, ArrowRight } from "lucide-react";
+import {
+  Armchair,
+  UserRound,
+  ArrowLeft,
+  Shirt,
+  ArrowRight,
+} from "lucide-react";
 import { Avatar } from "../../components/Avatar";
 import { api, jsonRequest } from "../../lib/client";
 import { catalogName, type CatalogItem } from "../../lib/catalog";
@@ -78,7 +84,13 @@ export default function ProfilePage() {
   }
   return (
     <main className="shell account-shell">
-      <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
         <a className="account-back" href="/">
           <ArrowLeft size={16} /> Voltar ao convite
         </a>
@@ -130,7 +142,7 @@ export default function ProfilePage() {
           </aside>
           <section className="panel-card profile-details">
             <div className="panel-heading">
-              <h2>Minha participação</h2>
+              <h2>Meu perfil</h2>
               {!edit && (
                 <button
                   className="text-button"
@@ -184,8 +196,9 @@ export default function ProfilePage() {
                   />
                 </label>
                 <label>
-                  Recado no jardim
+                  Depoimento no jardim
                   <textarea
+                    required
                     maxLength={1000}
                     rows={3}
                     value={draft.message}
@@ -259,13 +272,21 @@ export default function ProfilePage() {
                   <dt>Recado no jardim</dt>
                   <dd>{profile.message || "Ainda sem recado"}</dd>
                 </dl>
-                {profile.diaper && <section className="profile-reservation">
-                  <h3>
-                    <Gift size={19} /> Meu presente
-                  </h3>
-                  <strong>{catalogName(items, profile.diaper)}</strong>
-                  <p>{catalogName(items, profile.gift)}</p>
-                </section>}
+                {profile.diaper && (
+                  <section className="gift-receipt">
+                    <h3>Seu carinho para o Estêvão</h3>
+                    <p>
+                      <strong>Fralda</strong>
+                      <span>{catalogName(items, profile.diaper)}</span>
+                    </p>
+                    {profile.gift && (
+                      <p>
+                        <strong>Mimo</strong>
+                        <span>{catalogName(items, profile.gift)}</span>
+                      </p>
+                    )}
+                  </section>
+                )}
               </>
             )}
           </section>

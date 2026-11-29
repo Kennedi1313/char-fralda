@@ -7,7 +7,13 @@ const unavailable = () =>
     { status: 503 },
   );
 const login = () =>
-  Response.json({ error: "Entre com Google ou WhatsApp pelo convite para acessar seu perfil." }, { status: 401 });
+  Response.json(
+    {
+      error:
+        "Entre com Google ou WhatsApp pelo convite para acessar seu perfil.",
+    },
+    { status: 401 },
+  );
 export async function GET() {
   try {
     const session = await sessionOwner();
@@ -44,8 +50,8 @@ export async function PATCH(request: Request) {
       contact.length > 150 ||
       contact.replace(/\D/g, "").length < 10 ||
       contact.replace(/\D/g, "").length > 13 ||
-      contact.replace(/\D/g, "").length < 10 || contact.replace(/\D/g, "").length > 13 ||
       typeof message !== "string" ||
+      message.trim().length === 0 ||
       message.length > 1000
     )
       return Response.json(
@@ -59,7 +65,8 @@ export async function PATCH(request: Request) {
         await tx`SELECT id,diaper,gift FROM participations WHERE id=${session.owner_id} OR google_owner=${session.owner_id} FOR UPDATE`;
       if (!old || id !== old.id) return false;
       const phone = contact.replace(/\D/g, "");
-      const [duplicatePhone] = await tx`SELECT id FROM participations WHERE right(regexp_replace(contact, '\\D', '', 'g'), 10) = ${phone.slice(-10)} AND id <> ${old.id}`;
+      const [duplicatePhone] =
+        await tx`SELECT id FROM participations WHERE right(regexp_replace(contact, '\\D', '', 'g'), 10) = ${phone.slice(-10)} AND id <> ${old.id}`;
       if (duplicatePhone) return "phone";
       const items = await tx<CatalogItem[]>`SELECT * FROM gift_stock`;
       if (
@@ -73,16 +80,19 @@ export async function PATCH(request: Request) {
       return true;
     });
     return saved === "phone"
-      ? Response.json({ error: "Este WhatsApp já está associado a outra participação." }, { status: 409 })
-      : saved
-      ? Response.json({ ok: true })
-      : Response.json(
-          {
-            error:
-              "Essa troca não está disponível. Sua reserva anterior foi preservada.",
-          },
+      ? Response.json(
+          { error: "Este WhatsApp já está associado a outra participação." },
           { status: 409 },
-        );
+        )
+      : saved
+        ? Response.json({ ok: true })
+        : Response.json(
+            {
+              error:
+                "Essa troca não está disponível. Sua reserva anterior foi preservada.",
+            },
+            { status: 409 },
+          );
   } catch {
     return unavailable();
   }

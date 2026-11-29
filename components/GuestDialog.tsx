@@ -8,7 +8,7 @@ export function GuestDialog({
   guest,
   close,
   family = false,
-  catalog=[],
+  catalog = [],
 }: {
   guest: Participation | null;
   close: () => void;
@@ -39,7 +39,8 @@ export function GuestDialog({
               </Dialog.Description>
               {family && (
                 <p>
-                  {catalogName(catalog,guest.diaper)} · {catalogName(catalog,guest.gift)}
+                  {catalogName(catalog, guest.diaper)} ·{" "}
+                  {catalogName(catalog, guest.gift)}
                   <br />
                   {guest.contact}
                 </p>

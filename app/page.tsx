@@ -59,7 +59,17 @@ export default function Home() {
             onGoogle={enterGoogle}
             onWhatsAppNew={(phone) => {
               pickedIdentity.current = true;
-              setGoogleEntry({ receipt: { id: crypto.randomUUID(), name: "", contact: phone, whatsapp: true }, registered: false, avatar: null, seat: null });
+              setGoogleEntry({
+                receipt: {
+                  id: crypto.randomUUID(),
+                  name: "",
+                  contact: phone,
+                  whatsapp: true,
+                },
+                registered: false,
+                avatar: null,
+                seat: null,
+              });
               setChoosing(false);
               setStarted(true);
             }}
@@ -158,7 +168,7 @@ export default function Home() {
               {!open && (
                 <button
                   className="wax-seal"
-                    disabled={!sessionReady}
+                  disabled={!sessionReady}
                   onClick={() => setOpen(true)}
                   aria-label="Abrir o convite"
                 >
@@ -167,7 +177,10 @@ export default function Home() {
               )}
             </div>
             <p className="open-hint">
-              {!open && (sessionReady ? "Toque no selo para abrir o convite" : "Preparando seu convite…")}
+              {!open &&
+                (sessionReady
+                  ? "Toque no selo para abrir o convite"
+                  : "Preparando seu convite…")}
             </p>
             <div className="invitation-footer">
               FEITO DE AFETO &nbsp; · &nbsp; GUARDADO PARA SEMPRE

@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write --ignore-unknown app components lib data scripts db README.md neon.ts",
+    "format:check": "prettier --check --ignore-unknown app components lib data scripts db README.md neon.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "test:database": "node scripts/smoke-database.mjs"
   },

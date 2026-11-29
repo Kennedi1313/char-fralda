@@ -4,13 +4,15 @@ import { DEMO_MODE } from "../lib/demo";
 export function DemoBanner() {
   useEffect(() => {
     // Retire receipts and cached profiles left by releases before server sessions.
-    for (const storageName of ["localStorage","sessionStorage"] as const) {
+    for (const storageName of ["localStorage", "sessionStorage"] as const) {
       try {
         for (const prefix of ["estevao-", "estevao-demo-"])
-          for (const field of ["receipt","avatar","seat"])
-            window[storageName].removeItem(prefix+field);
+          for (const field of ["receipt", "avatar", "seat"])
+            window[storageName].removeItem(prefix + field);
         window[storageName].removeItem("estevao-demo-guests-v1");
-      } catch { /* Storage may be disabled. */ }
+      } catch {
+        /* Storage may be disabled. */
+      }
     }
   }, []);
   if (!DEMO_MODE) return null;

@@ -248,11 +248,15 @@ small {
   border: 0;
   background: transparent;
   color: #7f8976;
-  font: 28px/1 Arial, sans-serif;
+  font:
+    28px/1 Arial,
+    sans-serif;
   cursor: pointer;
   padding: 4px 7px;
 }
-.letter-close:hover { color: var(--green); }
+.letter-close:hover {
+  color: var(--green);
+}
 .letter-secondary-action {
   display: block;
   margin: 12px auto 0;
@@ -744,7 +748,7 @@ legend {
   padding: 5px 6px;
   cursor: pointer;
   color: #8c625c;
-  opacity: .72;
+  opacity: 0.72;
 }
 .delete-guest svg {
   display: block;
@@ -757,7 +761,10 @@ legend {
   stroke-linejoin: round;
 }
 .delete-guest:hover,
-.delete-guest:focus-visible { opacity: 1; color: #a04f49; }
+.delete-guest:focus-visible {
+  opacity: 1;
+  color: #a04f49;
+}
 .family .game-panel {
   width: 100%;
   max-width: none;
@@ -909,12 +916,33 @@ legend {
   }
 }
 
-.entry-choice > * + * { margin-block-start: 1rem; }
+.entry-choice > * + * {
+  margin-block-start: 1rem;
+}
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  @keyframes page-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-  main, .entry-choice, .registration-flow form, .confirmation, .character-screen, .garden-screen {
+  @view-transition {
+    navigation: auto;
+  }
+  @keyframes page-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  main,
+  .entry-choice,
+  .registration-flow form,
+  .confirmation,
+  .character-screen,
+  .garden-screen {
     animation: page-arrive 220ms ease-out both;
   }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
 }

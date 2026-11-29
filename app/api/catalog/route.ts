@@ -20,10 +20,22 @@ export async function POST(request: Request) {
   if (!isFamily(request))
     return Response.json({ error: "Senha inválida." }, { status: 401 });
   try {
-    const { id, createKey, kind, name, brands, suggestionUrl, quantity, active } = await request.json();
-    const giftSuggestion = typeof suggestionUrl === "string" ? suggestionUrl.trim() : "";
+    const {
+      id,
+      createKey,
+      kind,
+      name,
+      brands,
+      suggestionUrl,
+      quantity,
+      active,
+    } = await request.json();
+    const giftSuggestion =
+      typeof suggestionUrl === "string" ? suggestionUrl.trim() : "";
     if (
-      (createKey !== undefined && (typeof createKey !== "string" || !/^[a-f0-9-]{36}$/.test(createKey))) ||
+      (createKey !== undefined &&
+        (typeof createKey !== "string" ||
+          !/^[a-f0-9-]{36}$/.test(createKey))) ||
       (id !== undefined && typeof id !== "string") ||
       !["diaper", "gift"].includes(kind) ||
       typeof name !== "string" ||
@@ -64,7 +76,8 @@ export async function POST(request: Request) {
       ? Response.json({ ok: true })
       : Response.json(
           {
-            error: saved ||
+            error:
+              saved ||
               "Confira o item e mantenha uma quantidade igual ou maior que as reservas.",
           },
           { status: 409 },
@@ -90,11 +103,19 @@ export async function DELETE(request: Request) {
       await tx`DELETE FROM gift_catalog WHERE id=${id}`;
       return true;
     });
-    return deleted ? Response.json({ ok: true }) : Response.json(
-      { error: "Alguém já escolheu este item. Você pode arquivá-lo em Editar." },
-      { status: 409 },
-    );
+    return deleted
+      ? Response.json({ ok: true })
+      : Response.json(
+          {
+            error:
+              "Alguém já escolheu este item. Você pode arquivá-lo em Editar.",
+          },
+          { status: 409 },
+        );
   } catch {
-    return Response.json({ error: "Não foi possível excluir o item." }, { status: 503 });
+    return Response.json(
+      { error: "Não foi possível excluir o item." },
+      { status: 503 },
+    );
   }
 }
