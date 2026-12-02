@@ -205,7 +205,10 @@ export function ParticipationForm({
                 open={mimosOpen}
                 onToggle={(event) => setMimosOpen(event.currentTarget.open)}
               >
-                <summary style={{ cursor: "pointer" , fontSize: "1.6em" }}> Quero dar um mimo também!</summary>
+                <summary style={{ cursor: "pointer", fontSize: "1.6em" }}>
+                  {" "}
+                  Quero dar um mimo também!
+                </summary>
                 <fieldset>
                   <div className="gift-grid">
                     {catalog

@@ -29,9 +29,9 @@ export function GuestDialog({
                 <AvatarTurntable key={guest.id} value={guest.avatar} />
               )}
               <Dialog.Title>{guest.name}</Dialog.Title>
-              {family && guest.relationship && (
-                <span className="relationship-badge">
-                  {guest.relationship} do Estêvão
+              {guest.relationship && (
+                <span className="guest-card-relationship">
+                  {guest.relationship}
                 </span>
               )}
               <Dialog.Description>
@@ -45,11 +45,13 @@ export function GuestDialog({
                   {guest.contact}
                 </p>
               )}
-              <small>
-                {guest.seat
-                  ? `Cadeira ${guest.seat}`
-                  : "Participou sem cadeira no jardim"}
-              </small>
+              {family && (
+                <small>
+                  {guest.seat
+                    ? `Cadeira ${guest.seat}`
+                    : "Participou sem cadeira no jardim"}
+                </small>
+              )}
             </>
           )}
         </Dialog.Content>

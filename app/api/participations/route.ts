@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const sql = database();
     const rows = family
       ? await sql`SELECT id, name, contact, relationship, message, true AS "publicMessage", diaper, gift, sponsor_id AS "sponsorId", seat, avatar FROM participations ORDER BY created_at DESC`
-      : await sql`SELECT id, name, message, true AS "publicMessage", seat, avatar FROM participations ORDER BY seat NULLS LAST`;
+      : await sql`SELECT id, name, relationship, message, true AS "publicMessage", seat, avatar FROM participations ORDER BY seat NULLS LAST`;
     return Response.json(rows, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json(
